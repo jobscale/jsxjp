@@ -1,7 +1,7 @@
 import http from 'http';
 import { createLogger } from '@jobscale/create-logger';
-import { app, errorHandler } from './cdk-app/lib/functions/proxy/app/index.js';
-import { upgradeHandler } from './cdk-app/lib/functions/proxy/app/ssh-connect.js';
+import { app, errorHandler } from './lib/functions/proxy/app/index.js';
+import { upgradeHandler } from './lib/functions/proxy/app/ssh-connect.js';
 
 const { LOG_LEVEL, PORT = '3000' } = process.env;
 const logger = createLogger({ level: LOG_LEVEL });
