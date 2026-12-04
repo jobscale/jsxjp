@@ -5,11 +5,22 @@ export default [{
   ignores: [
     ...standard.configs.standard.ignores,
     '**/target/*/build/**',
+    'cdk.out/**',
   ],
 }, {
   ...standard.configs.node,
   name: 'node rule',
+  files: ['bin/*.js', 'lib/cdk/*.js'],
+  rules: {
+    ...standard.rules,
+    'no-template-curly-in-string': 'off',
+    'no-new': 'off',
+  },
+}, {
+  ...standard.configs.node,
+  name: 'node rule',
   files: ['**/*.js'],
+  ignores: ['bin/**', 'lib/cdk/**'],
   rules: {
     ...standard.rules,
   },
