@@ -20,7 +20,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [ 22.x, 24.x ]
+        node-version: [ 24.x, 26.x ]
 
     steps:
     - uses: actions/checkout@v2
@@ -33,6 +33,5 @@ jobs:
     - name: Test Step
       run: |
         npm i
-        (cd cdk-app/lib/functions/proxy && npm i)
+        (cd lib/functions/proxy && npm i)
         npm test
-        (cd cdk-app && npm i && npm test)
