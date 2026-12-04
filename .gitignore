@@ -76,3 +76,4 @@ package-lock.json
 .cache/
 .env*
 .codex
+cdk.out/
