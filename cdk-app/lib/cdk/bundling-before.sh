@@ -1,3 +1,6 @@
+#!/usr/bin/env bash
+set -eu
+
 {
   export HOME=/tmp
   export npm_config_cache=/tmp/.npm

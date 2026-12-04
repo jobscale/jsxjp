@@ -1,11 +1,12 @@
+import * as fs from 'fs';
+import * as path from 'path';
+import * as childProcess from 'child_process';
 import * as cdk from 'aws-cdk-lib/core';
-import * as fs from 'node:fs';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
 import * as acm from 'aws-cdk-lib/aws-certificatemanager';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as s3deploy from 'aws-cdk-lib/aws-s3-deployment';
-import * as path from 'node:path';
 
 export const frontCache = stack => {
   const { front, gateway } = stack.context;
@@ -92,8 +93,25 @@ export const frontCache = stack => {
     priceClass: cloudfront.PriceClass.PRICE_CLASS_200,
   });
 
+  const distPath = path.join(process.cwd(), 'lib/document');
+  childProcess.execSync(
+    'if [[ ! -d node_modules ]]; then npm i; fi; npm run build --if-present',
+    { cwd: distPath, stdio: 'inherit' },
+  );
+  const tempPath = 'cdk.out/front-temp';
+  // static html, js, css, etc. for docs
+  childProcess.execSync(
+    `mkdir -p ${tempPath} && cp -r lib/functions/proxy/docs/* ${tempPath}`,
+    { cwd: process.cwd(), stdio: 'inherit' },
+  );
+  // vue (vite) dist via build
+  childProcess.execSync(
+    `mkdir -p ${tempPath}/v1/document && cp -r lib/document/dist/* ${tempPath}/v1/document`,
+    { cwd: process.cwd(), stdio: 'inherit' },
+  );
+
   new s3deploy.BucketDeployment(stack, 'FrontDocsDeploy', {
-    sources: [s3deploy.Source.asset(path.join(process.cwd(), 'lib/functions/proxy/docs'))],
+    sources: [s3deploy.Source.asset(path.join(process.cwd(), tempPath))],
     destinationBucket, distribution, distributionPaths: ['/*'],
   });
 
